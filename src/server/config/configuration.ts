@@ -25,6 +25,7 @@ type Urls = {
     trade: string;
   };
   ticker: string;
+  lkrTicker: string;
   fees: string;
   blockHeight: string;
   boltz: string;
@@ -162,6 +163,8 @@ export default (): ConfigType => {
     fees: `${mempool}/api/v1/fees/recommended`,
     blockHeight: `${mempool}/api/blocks/tip/height`,
     ticker: 'https://blockchain.info/ticker',
+    lkrTicker:
+      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=lkr',
     github: 'https://api.github.com/repos/apotdevin/thunderhub/releases/latest',
     boltz: 'https://api.boltz.exchange',
   };

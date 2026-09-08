@@ -5,6 +5,7 @@ import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
 import { Logger } from 'winston';
 import { BitcoinFee } from './bitcoin.types';
 import { ConfigService } from '@nestjs/config';
+import { toWithError } from 'src/server/utils/async';
 
 @Resolver()
 export class BitcoinResolver {
@@ -22,11 +23,32 @@ export class BitcoinResolver {
       );
       const json = await response.json();
 
+      // blockchain.info/ticker does not offer LKR, so it is fetched
+      // separately and merged in without failing the whole request.
+      const [lkr] = await toWithError(this.getLkrPrice());
+      if (lkr) {
+        json.LKR = lkr;
+      }
+
       return JSON.stringify(json);
     } catch (error: any) {
       this.logger.error('Error getting bitcoin price', { error });
       throw new Error('Problem getting Bitcoin price.');
     }
+  }
+
+  private async getLkrPrice() {
+    const response = await this.fetchService.fetchWithProxy(
+      this.configService.get('urls.lkrTicker')
+    );
+    const json = (await response.json()) as any;
+    const last = json?.bitcoin?.lkr;
+
+    if (typeof last !== 'number') {
+      throw new Error('Missing LKR price');
+    }
+
+    return { '15m': last, last, buy: last, sell: last, symbol: 'Rs' };
   }
 
   @Query(() => BitcoinFee)
